@@ -5125,3 +5125,374 @@ body.is-fullscreen .chapter {
     font-size: 11px;
   }
 }
+
+/* ============================================================
+   TRUE 3-AREA FLEX-COLUMN MOBILE LANDSCAPE REBUILD
+   Built for Android (e.g. Galaxy A05s 800×360) & iPhone landscape:
+     Area 1: Header (.hud-bar) — fixed compact height
+     Area 2: Main (.world-stage > .chapter.active > .scene-card) — flex: 1; min-height: 0
+     Area 3: Bottom Nav (.chapter-next-row) — flex: 0 0 auto; ALWAYS visible
+   ============================================================ */
+
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  html {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Pin body to the exact visible viewport so Android nav bars never clip bottom */
+  body:not(.portrait-blocked) {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding:
+      max(4px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(4px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* Area 1: Compact fixed-height Header (in normal flex flow, NOT fixed overlap) */
+  body:not(.portrait-blocked) .hud-bar {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    height: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    margin: 0;
+    z-index: 600;
+  }
+
+  /* Area 2: Main Stage fills strictly remaining height */
+  body:not(.portrait-blocked) .world-stage {
+    position: relative;
+    flex: 1 1 0%;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: 100%;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    display: block;
+  }
+
+  /* Active chapter fills 100% of .world-stage cleanly */
+  body:not(.portrait-blocked) .chapter {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Card inside chapter: strict 3-part flex column (Top row | Flexible content | Bottom nav) */
+  body:not(.portrait-blocked) .scene-card {
+    flex: 1 1 0%;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* Dedicated pinned top header & bottom navigation inside every chapter */
+  body:not(.portrait-blocked) .chapter-top-row,
+  body:not(.portrait-blocked) .scene-header-mini {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0;
+  }
+
+  body:not(.portrait-blocked) .chapter-next-row {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0;
+    padding: 4px 0 2px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+
+  body:not(.portrait-blocked) .next-chapter-btn {
+    padding: 7px 22px;
+    min-width: min(240px, 60vw);
+    min-height: 32px;
+    font-size: 11px;
+    line-height: 1;
+    border-width: 1.5px;
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.65),
+      0 4px 12px rgba(52, 79, 104, 0.22);
+  }
+
+  body:not(.portrait-blocked) .unlock-inline-hint {
+    padding: 5px 12px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  /* Flexible inner content areas (scroll independently ONLY if needed) */
+  body:not(.portrait-blocked) .opening-center-layout {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 16px;
+  }
+  body:not(.portrait-blocked) .opening-eyebrow,
+  body:not(.portrait-blocked) .opening-hint {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+  body:not(.portrait-blocked) .opening-polaroid {
+    width: min(116px, 34dvh);
+    padding: 5px 5px 20px;
+  }
+  body:not(.portrait-blocked) .opening-copy {
+    gap: 4px;
+  }
+  body:not(.portrait-blocked) .mini-envelope-btn {
+    gap: 4px;
+  }
+  body:not(.portrait-blocked) .mini-env-visual {
+    width: 72px;
+    height: 44px;
+  }
+
+  /* Chapter 1: Envelope & Letter */
+  body:not(.portrait-blocked) .letter-stage {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  body:not(.portrait-blocked) .unfolded-letter-layout {
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+  }
+  body:not(.portrait-blocked) .letter-paper {
+    height: 100%;
+    min-height: 0;
+    padding: 8px 12px;
+  }
+  body:not(.portrait-blocked) .letter-reveal-side {
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  /* Chapter 2: Gallery — 4 photos cleanly above NEXT CHAPTER */
+  body:not(.portrait-blocked) .film-strip-deco {
+    flex: 0 0 auto;
+    height: 14px;
+    font-size: 6px;
+  }
+  body:not(.portrait-blocked) .scrapbook-scroll-area {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body:not(.portrait-blocked) .scrapbook-wall {
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 2px 4px;
+  }
+  body:not(.portrait-blocked) .gallery-four-item {
+    max-width: 168px;
+  }
+  body:not(.portrait-blocked) .gallery-four-item .polaroid {
+    padding: 5px 5px 22px;
+  }
+  body:not(.portrait-blocked) .gallery-four-item .polaroid-caption {
+    font-size: 11px;
+    bottom: 3px;
+  }
+
+  /* Chapter 3: Birthday Cake — content flexes, LET'S PLAY pinned at bottom */
+  body:not(.portrait-blocked) .cake-center-layout {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+  body:not(.portrait-blocked) .cake-stage {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  body:not(.portrait-blocked) .cake-panel {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: center;
+  }
+
+  /* Chapter 4 & 5: Sudoku & Photo Puzzle console */
+  body:not(.portrait-blocked) .solo-console-shell {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 8px;
+    gap: 3px;
+  }
+  body:not(.portrait-blocked) .solo-console-screen {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  body:not(.portrait-blocked) .solo-game-toolbar {
+    flex: 0 0 auto;
+    padding-bottom: 3px;
+    gap: 4px;
+  }
+  body:not(.portrait-blocked) .solo-sudoku-layout {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  body:not(.portrait-blocked) .solo-game-root {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 3px;
+  }
+  body:not(.portrait-blocked) .jigsaw-arena {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+  body:not(.portrait-blocked) .puzzle-solved-showcase {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Chapter 6: Gacha Machine — machine + panel flex, ONE LAST THING pinned at bottom */
+  body:not(.portrait-blocked) .gacha-unlocked-wrap {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 2px;
+  }
+  body:not(.portrait-blocked) .gacha-layout {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 8px;
+    align-items: center;
+  }
+  body:not(.portrait-blocked) .gacha-machine-wrap {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body:not(.portrait-blocked) .gacha-side-panel {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: center;
+    gap: 4px;
+    max-width: none;
+  }
+
+  /* Chapter 7: Final Letter */
+  body:not(.portrait-blocked) .final-split {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    gap: 12px;
+  }
+  body:not(.portrait-blocked) .final-message-col {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-right: 4px;
+  }
+  body:not(.portrait-blocked) .final-letter-content {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  body:not(.portrait-blocked) .final-letter-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  body:not(.portrait-blocked) .final-actions {
+    flex: 0 0 auto;
+    padding: 4px 0 2px;
+  }
+}
