@@ -953,10 +953,25 @@
 
     function updateViewportVars() {
       const vv = window.visualViewport;
-      const vh = vv ? vv.height : window.innerHeight;
-      const vw = vv ? vv.width : window.innerWidth;
-      document.documentElement.style.setProperty("--app-vh", `${vh}px`);
-      document.documentElement.style.setProperty("--app-vw", `${vw}px`);
+      const vh = Math.round(vv ? vv.height : window.innerHeight);
+      const vw = Math.round(vv ? vv.width : window.innerWidth);
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty("--app-vh", `${vh}px`);
+      rootStyle.setProperty("--app-vw", `${vw}px`);
+
+      // Dynamic proportional scales for tall illustrated elements on ANY phone screen
+      const isShortLandscape = vw > vh && vh <= 560;
+      if (isShortLandscape) {
+        const cakeScale = Math.max(0.42, Math.min(0.84, (vh - 110) / 305));
+        const gachaScale = Math.max(0.36, Math.min(0.76, (vh - 108) / 395));
+        rootStyle.setProperty("--cake-scale", cakeScale.toFixed(3));
+        rootStyle.setProperty("--gacha-scale", gachaScale.toFixed(3));
+        rootStyle.setProperty("--hud-h", `${vh <= 340 ? 32 : 36}px`);
+      } else {
+        rootStyle.removeProperty("--cake-scale");
+        rootStyle.removeProperty("--gacha-scale");
+        rootStyle.removeProperty("--hud-h");
+      }
     }
 
     function updateFullscreenUI() {
