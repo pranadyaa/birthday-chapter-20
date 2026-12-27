@@ -1836,6 +1836,9 @@
     initNavigation();
     initAudioHUD();
     initAmbientParticles();
+    if (window.DahliaTheme && typeof window.DahliaTheme.init === "function") {
+      window.DahliaTheme.init();
+    }
     initCursorSparkles();
     initEnvelope();
     initGallery();

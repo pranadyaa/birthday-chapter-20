@@ -361,6 +361,12 @@ window.BirthdayGacha = (function () {
       <div class="coupon-ticket coupon-theme-${reward.theme || "hug"}">
         <div class="coupon-notch left" aria-hidden="true"></div>
         <div class="coupon-notch right" aria-hidden="true"></div>
+        ${
+          window.DahliaTheme
+            ? `<div class="coupon-dahlia-tl" aria-hidden="true">${window.DahliaTheme.buildDahliaSVG({ size: 34, outerColor: "#B8D8EA", midColor: "#D7EAF5", innerColor: "#FFF9EF", accentColor: "#789BB5" })}</div>
+               <div class="coupon-dahlia-br" aria-hidden="true">${window.DahliaTheme.buildDahliaSVG({ size: 30, doodle: true, strokeColor: "#789BB5" })}</div>`
+            : ""
+        }
         <span class="rarity-chip ${rarityClass}">${reward.rarity} • ${reward.tag}</span>
         <div class="coupon-art-wrap">${CARD_ART[reward.icon] || ""}</div>
         <h3 class="coupon-title">${reward.title}</h3>

@@ -5496,3 +5496,150 @@ body.is-fullscreen .chapter {
     padding: 4px 0 2px;
   }
 }
+
+/* ============================================================
+   DAHLIA FLOWER DECORATIVE THEME (Strictly non-interactive)
+   For Devina Fardahlia Suci ♡
+   ============================================================ */
+
+.dahlia-deco {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  line-height: 0;
+  opacity: 0.88;
+  filter: drop-shadow(0 4px 10px rgba(52, 79, 104, 0.14));
+}
+
+.dahlia-deco svg {
+  display: block;
+}
+
+.dahlia-sway {
+  animation: dahliaSway 6.8s ease-in-out infinite;
+  transform-origin: center center;
+}
+.dahlia-sway-slow {
+  animation: dahliaSway 8.6s ease-in-out infinite reverse;
+  transform-origin: center center;
+}
+@keyframes dahliaSway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-3px); }
+}
+
+.dahlia-sparkle {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 11px;
+  color: var(--gold-deep);
+  text-shadow: 0 0 8px rgba(226, 194, 117, 0.9);
+  animation: gentlePulse 3.2s ease-in-out infinite;
+}
+
+/* Chapter placements */
+.dahlia-opening-tl { top: 10px; left: 10px; }
+.dahlia-opening-br { bottom: 10px; right: 12px; }
+.dahlia-opening-doodle { top: 48%; right: 20px; opacity: 0.55; }
+
+.dahlia-letter-tl { top: -14px; left: -14px; z-index: 5; }
+.dahlia-letter-br { bottom: 6px; right: 8px; opacity: 0.6; }
+.dahlia-env-corner { bottom: 14px; left: 16px; }
+
+.dahlia-gallery-bl { bottom: 10px; left: 12px; opacity: 0.78; }
+.dahlia-gallery-tr { top: 8px; right: 10px; opacity: 0.52; }
+
+.dahlia-cake-left { bottom: 26px; left: 6%; }
+.dahlia-cake-right { bottom: 22px; right: 6%; }
+
+.dahlia-game-bl { bottom: 8px; left: 10px; opacity: 0.42; }
+.dahlia-game-tr { top: 8px; right: 10px; opacity: 0.68; }
+
+.gacha-machine-wrap { position: relative; }
+.dahlia-gacha-left { bottom: 14px; left: -12px; z-index: 5; }
+.dahlia-gacha-tr { top: 10px; right: 12px; opacity: 0.5; }
+
+.dahlia-final-bouquet {
+  position: relative;
+  margin-top: -18px;
+  z-index: 2;
+  opacity: 0.95;
+}
+.dahlia-bouquet-svg {
+  width: clamp(92px, 14vw, 144px);
+  height: auto;
+}
+.dahlia-final-tr { top: 10px; right: 12px; opacity: 0.78; }
+
+/* Pressed Dahlia corner stamps inside Gacha coupon cards */
+.coupon-dahlia-tl,
+.coupon-dahlia-br {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.75;
+  line-height: 0;
+}
+.coupon-dahlia-tl { top: 4px; left: 4px; }
+.coupon-dahlia-br { bottom: 4px; right: 4px; opacity: 0.52; }
+
+/* Softly drifting Dahlia petals */
+.floating-dahlia-petal {
+  position: fixed;
+  top: -22px;
+  width: 11px;
+  height: 18px;
+  border-radius: 50% 50% 50% 10%;
+  border: 1px solid rgba(52, 79, 104, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: 0 2px 6px rgba(120, 155, 181, 0.16);
+  animation: petalDrift linear infinite;
+}
+@keyframes petalDrift {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: 0.65; }
+  50% { transform: translate(26px, 50dvh) rotate(160deg); opacity: 0.55; }
+  88% { opacity: 0.45; }
+  100% {
+    transform: translate(-18px, 108dvh) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+/* Keep Dahlias gentle & unobtrusive during mobile landscape */
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  .dahlia-deco svg {
+    transform: scale(0.62);
+    transform-origin: center center;
+  }
+  .dahlia-opening-doodle,
+  .dahlia-game-bl,
+  .dahlia-gallery-tr {
+    opacity: 0.28;
+  }
+  .dahlia-cake-left { left: 2%; bottom: 4px; }
+  .dahlia-cake-right { right: 2%; bottom: 4px; }
+  .dahlia-final-bouquet {
+    margin-top: -12px;
+  }
+  .dahlia-bouquet-svg {
+    width: 70px;
+  }
+  .dahlia-gacha-left {
+    left: 2px;
+    bottom: 2px;
+  }
+  .floating-dahlia-petal {
+    width: 8px;
+    height: 13px;
+  }
+}
+
+body.final-calm-mode .floating-dahlia-petal {
+  opacity: 0.28;
+}
