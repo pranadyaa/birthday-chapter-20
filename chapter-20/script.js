@@ -921,10 +921,168 @@
     window.addEventListener("hashchange", handleHashAccess);
     window.addEventListener("popstate", handleHashAccess);
 
-    // Rotate overlay fallback dismiss
-    document.getElementById("rotate-dismiss-btn").addEventListener("click", () => {
-      document.getElementById("rotate-overlay").classList.add("dismissed");
+    // Fullscreen API helpers (gracefully handles unsupported browsers & gesture blocks)
+    const fsBtn = document.getElementById("fullscreen-btn");
+    const fsIcon = document.getElementById("fullscreen-icon");
+    const fsBanner = document.getElementById("fullscreen-banner");
+    const fsPromptBtn = document.getElementById("fullscreen-prompt-btn");
+    const fsDismissBtn = document.getElementById("fullscreen-dismiss-btn");
+    let fsBannerDismissed = false;
+    let wasPortrait = false;
+
+    function getFullscreenElement() {
+      return (
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement ||
+        null
+      );
+    }
+
+    function isFullscreenSupported() {
+      const el = document.documentElement;
+      return Boolean(
+        document.fullscreenEnabled ||
+          document.webkitFullscreenEnabled ||
+          el.requestFullscreen ||
+          el.webkitRequestFullscreen ||
+          el.msRequestFullscreen
+      );
+    }
+
+    function updateViewportVars() {
+      const vv = window.visualViewport;
+      const vh = vv ? vv.height : window.innerHeight;
+      const vw = vv ? vv.width : window.innerWidth;
+      document.documentElement.style.setProperty("--app-vh", `${vh}px`);
+      document.documentElement.style.setProperty("--app-vw", `${vw}px`);
+    }
+
+    function updateFullscreenUI() {
+      const inFs = Boolean(getFullscreenElement());
+      const isMobileLandscape = document.body.classList.contains("mobile-landscape");
+      document.body.classList.toggle("is-fullscreen", inFs);
+      if (fsIcon) fsIcon.textContent = inFs ? "⤡" : "⛶";
+      if (fsBtn) {
+        fsBtn.title = inFs ? "Exit Fullscreen" : "Enter Fullscreen";
+        fsBtn.classList.toggle("hidden", !isFullscreenSupported());
+      }
+      if (fsBanner) {
+        const showBanner = isMobileLandscape && !inFs && isFullscreenSupported() && !fsBannerDismissed;
+        fsBanner.classList.toggle("hidden", !showBanner);
+      }
+    }
+
+    async function requestAppFullscreen(fromUserGesture = false) {
+      if (!isFullscreenSupported() || getFullscreenElement()) return;
+      const el = document.documentElement;
+      const req =
+        el.requestFullscreen ||
+        el.webkitRequestFullscreen ||
+        el.mozRequestFullScreen ||
+        el.msRequestFullscreen;
+      if (!req) return;
+      try {
+        await req.call(el, { navigationUI: "hide" });
+        fsBannerDismissed = false;
+      } catch (_) {
+        // Blocked by browser autoplay/gesture rules — show clear button on mobile landscape
+        if (!fromUserGesture) {
+          fsBannerDismissed = false;
+        }
+      }
+      updateFullscreenUI();
+    }
+
+    async function exitAppFullscreen() {
+      const exit =
+        document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen ||
+        document.msExitFullscreen;
+      if (exit && getFullscreenElement()) {
+        try {
+          await exit.call(document);
+        } catch (_) {}
+      }
+      updateFullscreenUI();
+    }
+
+    // Orientation guard: hide entire site on mobile portrait, fullscreen landscape on rotate
+    function checkOrientation() {
+      updateViewportVars();
+      const isPortrait =
+        window.matchMedia("(orientation: portrait)").matches ||
+        window.innerHeight > window.innerWidth;
+      const isMobileOrTouch =
+        window.matchMedia("(pointer: coarse)").matches ||
+        window.matchMedia("(hover: none)").matches ||
+        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+        Math.min(window.innerWidth, window.innerHeight) <= 560;
+
+      const shouldBlock = isPortrait && isMobileOrTouch;
+      const isMobileLandscape = !isPortrait && isMobileOrTouch && window.innerHeight <= 560;
+
+      document.body.classList.toggle("portrait-blocked", shouldBlock);
+      document.body.classList.toggle("mobile-landscape", isMobileLandscape);
+
+      // When rotating from portrait -> landscape on mobile, attempt fullscreen automatically
+      if (wasPortrait && !isPortrait && isMobileLandscape) {
+        fsBannerDismissed = false;
+        requestAppFullscreen(false);
+      }
+      wasPortrait = isPortrait;
+      updateFullscreenUI();
+    }
+
+    if (fsBtn) {
+      fsBtn.addEventListener("click", () => {
+        audio.play("click");
+        if (getFullscreenElement()) {
+          exitAppFullscreen();
+        } else {
+          requestAppFullscreen(true);
+        }
+      });
+    }
+    if (fsPromptBtn) {
+      fsPromptBtn.addEventListener("click", () => {
+        audio.play("click");
+        requestAppFullscreen(true);
+      });
+    }
+    if (fsDismissBtn) {
+      fsDismissBtn.addEventListener("click", () => {
+        fsBannerDismissed = true;
+        updateFullscreenUI();
+      });
+    }
+
+    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach((ev) => {
+      document.addEventListener(ev, () => {
+        updateViewportVars();
+        updateFullscreenUI();
+        window.dispatchEvent(new Event("resize"));
+      });
     });
+
+    checkOrientation();
+    window.addEventListener("resize", checkOrientation);
+    window.addEventListener("orientationchange", () => {
+      checkOrientation();
+      setTimeout(checkOrientation, 180);
+      setTimeout(checkOrientation, 420);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", checkOrientation);
+    }
+    if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+      window.screen.orientation.addEventListener("change", () => {
+        checkOrientation();
+        setTimeout(checkOrientation, 180);
+      });
+    }
 
     // Final restart button (returns to Opening while preserving unlocked progress!)
     document.getElementById("restart-btn").addEventListener("click", () => {

@@ -7,6 +7,9 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#B8D8EA" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>A Little World Made for You: Chapter 20</title>
 
     <!-- Google Fonts with graceful system fallbacks -->
@@ -38,8 +41,8 @@
     <!-- Desktop Sparkle Cursor Container -->
     <div id="cursor-sparkles" class="cursor-sparkles" aria-hidden="true"></div>
 
-    <!-- Mobile Portrait Orientation Prompt -->
-    <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-label="Please rotate your phone">
+    <!-- Mobile Portrait Orientation Overlay -->
+    <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-modal="true" aria-label="Please rotate your phone to continue">
       <div class="rotate-card">
         <div class="rotate-bow" aria-hidden="true">
           <svg viewBox="0 0 80 40" width="68" height="34">
@@ -59,13 +62,9 @@
           </div>
           <div class="rotate-arrow">↻</div>
         </div>
-        <h2 class="rotate-title">Please rotate your phone</h2>
-        <p class="rotate-sub">
-          This little birthday world was crafted in cozy landscape (16:9) just for you.
-        </p>
-        <button id="rotate-dismiss-btn" class="glass-btn btn-sm" type="button">
-          Continue anyway
-        </button>
+        <h2 class="rotate-title">A little world awaits in landscape ♡</h2>
+        <p class="rotate-sub">Please rotate your phone to continue.</p>
+        <div class="rotate-sparkles" aria-hidden="true">✦ ✧ ⋆</div>
       </div>
     </div>
 
@@ -147,8 +146,28 @@
         >
           <span id="mute-icon">♪</span>
         </button>
+
+        <button
+          id="fullscreen-btn"
+          class="hud-icon-btn fullscreen-icon-btn"
+          type="button"
+          aria-label="Enter or exit fullscreen"
+          title="Fullscreen"
+        >
+          <span id="fullscreen-icon">⛶</span>
+        </button>
       </div>
     </header>
+
+    <!-- Floating Fullscreen Prompt (shown on mobile landscape when auto-fullscreen needs a tap) -->
+    <div id="fullscreen-banner" class="fullscreen-banner hidden" role="region" aria-label="Fullscreen mode">
+      <button id="fullscreen-prompt-btn" class="fullscreen-prompt-btn" type="button">
+        ENTER FULLSCREEN ⛶
+      </button>
+      <button id="fullscreen-dismiss-btn" class="fullscreen-dismiss-btn" type="button" aria-label="Dismiss fullscreen prompt">
+        ×
+      </button>
+    </div>
 
     <!-- Hidden Secret Star & Heart Toast -->
     <div id="easter-toast" class="easter-toast" role="status" aria-live="polite"></div>

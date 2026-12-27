@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#B8D8EA" />
+    <title>A Little World Made for You: Chapter 20</title>
+
+    <!-- Google Fonts with graceful system fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Subtle Film Grain & Scrapbook Ambient Backdrop -->
+    <div class="grain-overlay" aria-hidden="true"></div>
+    <div class="ambient-sky" aria-hidden="true">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+      <div class="cloud cloud-4"></div>
+    </div>
+
+    <!-- Global Clickable Floating Stars / Hearts & Easter Eggs Layer -->
+    <div id="ambient-particles" class="ambient-particles" aria-hidden="true"></div>
+
+    <!-- Global Celebration Confetti Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Desktop Sparkle Cursor Container -->
+    <div id="cursor-sparkles" class="cursor-sparkles" aria-hidden="true"></div>
+
+    <!-- Mobile Portrait Orientation Prompt -->
+    <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-label="Please rotate your phone">
+      <div class="rotate-card">
+        <div class="rotate-bow" aria-hidden="true">
+          <svg viewBox="0 0 80 40" width="68" height="34">
+            <path d="M40 20 C25 2, 4 6, 8 22 C11 33, 28 30, 40 20Z" fill="#B8D8EA" stroke="#344F68" stroke-width="2" />
+            <path d="M40 20 C55 2, 76 6, 72 22 C69 33, 52 30, 40 20Z" fill="#B8D8EA" stroke="#344F68" stroke-width="2" />
+            <path d="M36 22 L26 38 L34 34 L40 24Z" fill="#A6CCE2" stroke="#344F68" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M44 22 L54 38 L46 34 L40 24Z" fill="#A6CCE2" stroke="#344F68" stroke-width="1.8" stroke-linejoin="round" />
+            <circle cx="40" cy="20" r="6" fill="#FFF9EF" stroke="#344F68" stroke-width="2" />
+          </svg>
+        </div>
+        <div class="phone-anim" aria-hidden="true">
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <span class="phone-heart">♡</span>
+            </div>
+            <div class="phone-notch"></div>
+          </div>
+          <div class="rotate-arrow">↻</div>
+        </div>
+        <h2 class="rotate-title">Please rotate your phone</h2>
+        <p class="rotate-sub">
+          This little birthday world was crafted in cozy landscape (16:9) just for you.
+        </p>
+        <button id="rotate-dismiss-btn" class="glass-btn btn-sm" type="button">
+          Continue anyway
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Floating Utility Bar (Chapter Indicator + Music + Sound) -->
+    <header class="hud-bar" id="hud-bar">
+      <!-- Left: Compact Chapter Breadcrumb -->
+      <nav class="chapter-nav" id="chapter-nav" aria-label="Chapter Navigation">
+        <button class="chapter-dot" data-chapter="0" title="Opening" aria-label="Opening Screen">
+          <span class="dot-num">✦</span>
+        </button>
+        <button class="chapter-dot" data-chapter="1" title="Ch. 1 — The Letter" aria-label="Chapter 1: Birthday Letter">
+          <span class="dot-num">1</span><span class="dot-lock" aria-hidden="true">🔒</span>
+        </button>
+        <button class="chapter-dot" data-chapter="2" title="Ch. 2 — Little Gallery" aria-label="Chapter 2: Gallery">
+          <span class="dot-num">2</span><span class="dot-lock" aria-hidden="true">🔒</span>
+        </button>
+        <button class="chapter-dot" data-chapter="3" title="Ch. 3 — Birthday Cake" aria-label="Chapter 3: Birthday Cake">
+          <span class="dot-num">3</span><span class="dot-lock" aria-hidden="true">🔒</span>
+        </button>
+        <button class="chapter-dot" data-chapter="4" title="Game 1 — Sudoku" aria-label="Game 1: Sudoku">
+          <span class="dot-num">4</span><span class="dot-lock" aria-hidden="true">🔒</span>
+        </button>
+        <button class="chapter-dot" data-chapter="5" title="Game 2 — Photo Puzzle" aria-label="Game 2: Photo Puzzle">
+          <span class="dot-num">5</span><span class="dot-lock" aria-hidden="true">🔒</span>
+        </button>
+        <button class="chapter-dot" data-chapter="6" title="Reward — Gacha Machine" aria-label="Birthday Gacha Machine">
+          <span class="dot-num">6</span><span class="dot-lock" aria-hidden="true">🔒</span>
+        </button>
+        <button class="chapter-dot" data-chapter="7" title="Final Letter" aria-label="Final Letter">
+          <span class="dot-num">7</span><span class="dot-lock" aria-hidden="true">🔒</span>
+        </button>
+        <span class="chapter-label" id="chapter-label">Opening</span>
+      </nav>
+
+      <!-- Right: Vinyl Music Player + Mute Toggle -->
+      <div class="hud-controls">
+        <div class="vinyl-player" id="vinyl-player">
+          <button
+            id="vinyl-toggle"
+            class="vinyl-btn"
+            type="button"
+            aria-label="Play or pause birthday music"
+            title="Play / Pause Music"
+          >
+            <span class="vinyl-disc" id="vinyl-disc">
+              <span class="vinyl-label">20</span>
+            </span>
+          </button>
+          <div class="vinyl-meta">
+            <span class="vinyl-title" id="vinyl-title">There She Goes</span>
+            <span class="vinyl-artist" id="vinyl-artist">The La's</span>
+            <div class="vinyl-controls-row">
+              <button id="vinyl-play-text" class="vinyl-mini-play" type="button">Play</button>
+              <input
+                id="vinyl-volume"
+                class="vinyl-slider"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.45"
+                aria-label="Music volume"
+              />
+              <div class="vinyl-track-dots" role="group" aria-label="Soundtrack selector">
+                <button class="track-dot active" data-track="opening" title="There She Goes — The La's" type="button">1</button>
+                <button class="track-dot" data-track="celebration" title="Friday I'm in Love — The Cure" type="button">2</button>
+                <button class="track-dot" data-track="final" title="Here, There and Everywhere — The Beatles" type="button">3</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="mute-btn"
+          class="hud-icon-btn"
+          type="button"
+          aria-label="Mute or unmute sound effects"
+          title="Sound On/Off"
+        >
+          <span id="mute-icon">♪</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hidden Secret Star & Heart Toast -->
+    <div id="easter-toast" class="easter-toast" role="status" aria-live="polite"></div>
+
+    <!-- Main 16:9 Storybook Stage -->
+    <main class="world-stage" id="world-stage">
+      <!-- ============================================================
+           SCENE 0: OPENING SCREEN — A Little Introduction
+           ============================================================ -->
+      <section class="chapter active" id="chapter-0" data-chapter-index="0" data-label="Opening">
+        <div class="scene-card opening-scene">
+          <!-- Decorative Corner Ribbons & Stickers -->
+          <div class="corner-tape tl" aria-hidden="true"></div>
+          <div class="corner-tape tr" aria-hidden="true"></div>
+          <button class="easter-star floating-deco deco-opening-star" data-easter="secret-star" title="✦" aria-label="Secret tiny star">✦</button>
+          <span class="deco-sparkle s1" aria-hidden="true">✧</span>
+          <span class="deco-sparkle s2" aria-hidden="true">♡</span>
+          <span class="deco-sparkle s3" aria-hidden="true">★</span>
+
+          <p class="opening-eyebrow" id="opening-eyebrow">A LITTLE WORLD MADE FOR YOU</p>
+
+          <div class="opening-center-layout">
+            <!-- Left/Top Small Vintage Polaroid Portrait -->
+            <div class="opening-polaroid-wrap" id="opening-polaroid-wrap">
+              <div class="polaroid-mini-deco" aria-hidden="true">
+                <span class="p-star p-s1">✦</span>
+                <span class="p-heart p-h1">♡</span>
+                <span class="p-star p-s2">✧</span>
+              </div>
+              <figure class="polaroid opening-polaroid" id="opening-polaroid">
+                <span class="washi-tape top" aria-hidden="true"></span>
+                <div class="polaroid-photo-box" data-img-slot="openingPortrait">
+                  <img
+                    id="opening-portrait-img"
+                    src="assets/opening-portrait.jpg"
+                    alt="Birthday girl portrait"
+                    loading="eager"
+                  />
+                </div>
+                <figcaption class="polaroid-caption" id="opening-photo-caption">a little star ♡</figcaption>
+              </figure>
+            </div>
+
+            <!-- Right/Center Greeting + Miniature Envelope Invite -->
+            <div class="opening-copy">
+              <div class="opening-badge" id="opening-badge">29 DECEMBER 2006 • JAKARTA</div>
+              <h1 class="opening-headline" id="opening-headline">Happy 20th Birthday!</h1>
+              <p class="opening-subtitle" id="opening-subtitle">
+                Someone special deserves a little surprise.
+              </p>
+
+              <!-- Interactive Envelope Preview Button -->
+              <div class="opening-envelope-cta">
+                <button id="open-intro-btn" class="mini-envelope-btn" type="button" aria-label="Open your letter">
+                  <div class="mini-env-visual" aria-hidden="true">
+                    <div class="mini-env-back"></div>
+                    <div class="mini-env-letter"></div>
+                    <div class="mini-env-front"></div>
+                    <div class="mini-env-flap"></div>
+                    <div class="mini-env-seal">♡</div>
+                  </div>
+                  <span class="glass-btn cta-glow" id="opening-btn-text">OPEN YOUR LETTER</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="opening-hint">Psst… click tiny stars, hearts &amp; stickers along the way ♡</p>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SCENE 1: CHAPTER ONE — Interactive Birthday Letter
+           ============================================================ -->
+      <section class="chapter" id="chapter-1" data-chapter-index="1" data-label="Ch. 1 • The Letter">
+        <div class="scene-card letter-scene">
+          <div class="scene-header-mini">
+            <span class="chapter-pill">CHAPTER ONE</span>
+            <h2 class="scene-title-mini">A Letter Just For You</h2>
+          </div>
+
+          <div class="letter-stage" id="letter-stage">
+            <!-- Phase A: Closed 3D Interactive Envelope -->
+            <div class="envelope-wrapper" id="envelope-wrapper">
+              <div
+                class="big-envelope"
+                id="big-envelope"
+                role="button"
+                tabindex="0"
+                aria-label="Click to open the birthday envelope"
+              >
+                <div class="env-shadow"></div>
+                <div class="env-back"></div>
+
+                <!-- Sliding Letter Preview inside Envelope -->
+                <div class="env-letter-slip" id="env-letter-slip">
+                  <div class="slip-lines"></div>
+                </div>
+
+                <!-- Front Pocket Triangles -->
+                <div class="env-pocket-left"></div>
+                <div class="env-pocket-right"></div>
+                <div class="env-pocket-bottom"></div>
+
+                <!-- Front Address Label & Decorations -->
+                <div class="env-front-details">
+                  <div class="env-stamp">
+                    <span class="stamp-num" id="env-stamp-num">20</span>
+                    <span class="stamp-sub" id="env-stamp-sub">29 DEC • JKT</span>
+                  </div>
+                  <div class="env-address">
+                    <span class="env-to" id="env-to-prefix">To:</span>
+                    <span class="env-name" id="env-name-display">Devina Fardahlia Suci</span>
+                  </div>
+                  <span class="env-sticker st-1" aria-hidden="true">✦</span>
+                  <span class="env-sticker st-2" aria-hidden="true">♡</span>
+                </div>
+
+                <!-- 3D Top Flap -->
+                <div class="env-flap" id="env-flap">
+                  <div class="env-flap-inner"></div>
+                </div>
+
+                <!-- Wax Seal -->
+                <div class="wax-seal" id="wax-seal">
+                  <span class="wax-heart">♡</span>
+                </div>
+              </div>
+              <p class="env-instruction" id="env-instruction">Tap the wax seal to open your letter ✨</p>
+            </div>
+
+            <!-- Phase B: Unfolded Birthday Letter + Portrait Reveal -->
+            <div class="unfolded-letter-layout hidden" id="unfolded-letter-layout">
+              <article class="letter-paper" id="letter-paper" title="Tap to skip typing animation">
+                <span class="washi-tape top" aria-hidden="true"></span>
+                <div class="letter-paper-inner">
+                  <div class="letter-ornament">⋆ ˚｡⋆ ୨♡୧ ⋆｡˚ ⋆</div>
+                  <div class="letter-body" id="letter-body"></div>
+                  <p class="letter-skip-hint" id="letter-skip-hint">Tap letter to reveal instantly</p>
+                </div>
+              </article>
+
+              <aside class="letter-reveal-side" id="letter-reveal-side">
+                <figure class="polaroid birthday-polaroid">
+                  <span class="washi-tape left-corner" aria-hidden="true"></span>
+                  <span class="washi-tape right-corner" aria-hidden="true"></span>
+                  <div class="polaroid-photo-box" data-img-slot="birthdayPortrait">
+                    <img
+                      id="birthday-portrait-img"
+                      src="assets/birthday-portrait.jpeg"
+                      alt="Birthday girl special portrait"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption class="polaroid-caption" id="birthday-polaroid-caption">birthday girl ✦</figcaption>
+                </figure>
+
+                <h3 class="reveal-title" id="reveal-title">Happy Birthday, Devina Fardahlia Suci!</h3>
+                <p class="reveal-greeting" id="reveal-greeting">
+                  I made this tiny blue corner of the internet just to celebrate you.
+                </p>
+
+                <button id="enter-world-btn" class="glass-btn cta-glow" type="button">
+                  ENTER MY LITTLE WORLD →
+                </button>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SCENE 2: CHAPTER TWO — The Little Scrapbook Gallery
+           ============================================================ -->
+      <section class="chapter" id="chapter-2" data-chapter-index="2" data-label="Ch. 2 • Little Gallery">
+        <div class="scene-card gallery-scene">
+          <div class="chapter-top-row">
+            <div>
+              <span class="chapter-pill">CHAPTER TWO</span>
+              <h2 class="scene-title-mini">The Little Gallery</h2>
+              <p class="scene-sub-mini">Moments pinned in blue paper, film strips &amp; tiny wishes. Tap any photo or note!</p>
+            </div>
+            <div class="gallery-actions">
+              <button class="easter-heart-btn" data-easter="hidden-heart" title="A little secret heart" aria-label="Hidden heart revealing an extra photo">
+                ♡
+              </button>
+            </div>
+          </div>
+
+          <!-- Film Strip Accent Bar -->
+          <div class="film-strip-deco" aria-hidden="true">
+            <span></span><span>CH. 20</span><span>✦</span><span>MEMORIES</span><span>♡</span><span>ARCHIVE</span><span></span>
+          </div>
+
+          <!-- Scrapbook Scattered Wall (populated dynamically from config.js) -->
+          <div class="scrapbook-scroll-area">
+            <div class="scrapbook-wall" id="scrapbook-wall"></div>
+          </div>
+
+          <!-- Prominent Bottom Chapter Navigation -->
+          <div class="chapter-next-row">
+            <button class="next-chapter-btn bounce-cta" data-goto="3" type="button">
+              NEXT CHAPTER →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SCENE 3: CHAPTER THREE — The Birthday Cake Moment (20 Candles!)
+           ============================================================ -->
+      <section class="chapter" id="chapter-3" data-chapter-index="3" data-label="Ch. 3 • Birthday Cake">
+        <div class="scene-card cake-scene" id="cake-scene">
+          <div class="cake-dim-overlay" id="cake-dim-overlay" aria-hidden="true"></div>
+
+          <div class="chapter-top-row">
+            <div>
+              <span class="chapter-pill">CHAPTER THREE</span>
+              <h2 class="scene-title-mini" id="cake-title">Twenty looks beautiful on you.</h2>
+              <p class="scene-sub-mini" id="cake-subtitle">
+                Close your eyes, make a wish, and blow out the candles.
+              </p>
+            </div>
+            <div class="cake-counter-pill" id="candle-counter-pill">
+              <span class="candle-dot"></span>
+              <span id="candle-count-text">0 / 20 lit</span>
+            </div>
+          </div>
+
+          <div class="cake-center-layout">
+            <!-- 2.5D Blue & Ivory Birthday Cake with EXACTLY 20 distinct candles -->
+            <div class="cake-stage" id="cake-stage">
+              <div class="cake-warm-glow" id="cake-warm-glow" aria-hidden="true"></div>
+              <div class="cake-floating-stars" aria-hidden="true">
+                <span>✦</span><span>✧</span><span>♡</span><span>⋆</span>
+              </div>
+
+              <div class="cake-assembly" id="cake-assembly">
+                <!-- Back Row: Candles 1-10 | Front Row: Candles 11-20 (rendered by JS) -->
+                <div class="candles-container" id="candles-container" aria-label="20 birthday candles"></div>
+
+                <!-- Top Cake Tier -->
+                <div class="cake-tier tier-top">
+                  <div class="tier-top-surface"></div>
+                  <div class="frosting-drips drips-top">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="tier-sprinkles">
+                    <i style="left:12%;top:55%"></i>
+                    <i style="left:28%;top:72%"></i>
+                    <i style="left:48%;top:50%"></i>
+                    <i style="left:66%;top:70%"></i>
+                    <i style="left:82%;top:56%"></i>
+                  </div>
+                  <div class="cake-bow-center" aria-hidden="true">
+                    <svg viewBox="0 0 64 32" width="54" height="27">
+                      <path d="M32 16 C20 2, 3 5, 7 18 C10 26, 22 23, 32 16Z" fill="#B8D8EA" stroke="#344F68" stroke-width="1.8" />
+                      <path d="M32 16 C44 2, 61 5, 57 18 C54 26, 42 23, 32 16Z" fill="#B8D8EA" stroke="#344F68" stroke-width="1.8" />
+                      <path d="M29 18 L22 30 L28 27 L32 19Z" fill="#A6CCE2" stroke="#344F68" stroke-width="1.4" />
+                      <path d="M35 18 L42 30 L36 27 L32 19Z" fill="#A6CCE2" stroke="#344F68" stroke-width="1.4" />
+                      <circle cx="32" cy="16" r="4.8" fill="#FFF9EF" stroke="#344F68" stroke-width="1.8" />
+                    </svg>
+                  </div>
+                  <div class="cake-pearl-trim"></div>
+                </div>
+
+                <!-- Bottom Cake Tier -->
+                <div class="cake-tier tier-bottom">
+                  <div class="tier-top-surface bottom-surface"></div>
+                  <div class="frosting-drips drips-bottom">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="cake-tier-badge">★ 20 ★</div>
+                  <div class="tier-stars">
+                    <span>✦</span><span>♡</span><span>✦</span><span>♡</span><span>✦</span>
+                  </div>
+                  <div class="cake-pearl-trim bottom-trim"></div>
+                </div>
+
+                <!-- Porcelain Cake Stand -->
+                <div class="cake-stand-plate"></div>
+                <div class="cake-stand-base"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Cake Controls Panel -->
+            <div class="cake-panel" id="cake-panel">
+              <!-- State 1: Unlit -->
+              <div class="cake-step" id="cake-step-light">
+                <p class="cake-helper">Every single one of these <strong>20 candles</strong> represents a year of you shining.</p>
+                <button id="light-candles-btn" class="glass-btn cta-glow" type="button">
+                  LIGHT THE CANDLES
+                </button>
+                <p class="cake-tip">Tip: you can also tap individual candles!</p>
+              </div>
+
+              <!-- State 2: Lit -> Make a Wish -->
+              <div class="cake-step hidden" id="cake-step-wish">
+                <p class="cake-helper">All glowing warmly just for you. Take a deep breath…</p>
+                <button id="make-wish-btn" class="glass-btn cta-glow" type="button">
+                  MAKE A WISH ✨
+                </button>
+                <p class="cake-tip">Tap any candle to toggle it playfully.</p>
+              </div>
+
+              <!-- State 3: Blow Out Options (Mic + Manual) -->
+              <div class="cake-step hidden" id="cake-step-blow">
+                <p class="cake-mic-note" id="cake-mic-note">
+                  Microphone access is used only to listen for the sound volume of blowing out the candles — never recorded, never sent anywhere, and no speech recognition.
+                </p>
+                <div class="blow-buttons-stack">
+                  <button id="mic-blow-btn" class="glass-btn btn-mic" type="button">
+                    🎙 USE MICROPHONE TO BLOW
+                  </button>
+                  <button id="manual-blow-btn" class="glass-btn cta-glow" type="button">
+                    BLOW OUT THE CANDLES
+                  </button>
+                </div>
+                <!-- Mic Meter (shown only while actively listening) -->
+                <div class="mic-meter-box hidden" id="mic-meter-box">
+                  <div class="mic-meter-label">
+                    <span id="mic-status-text">Listening… blow gently!</span>
+                    <button id="mic-stop-btn" class="mic-cancel-link" type="button">Cancel</button>
+                  </div>
+                  <div class="mic-bar-track">
+                    <div class="mic-bar-fill" id="mic-bar-fill"></div>
+                  </div>
+                </div>
+                <p class="cake-mic-feedback hidden" id="cake-mic-feedback"></p>
+              </div>
+
+              <!-- State 4: Wish Granted Celebration -->
+              <div class="cake-step hidden" id="cake-step-celebrate">
+                <div class="wish-card">
+                  <div class="wish-sparkles">✦ ♡ ✦</div>
+                  <h3 id="wish-message-title">Make a wish.</h3>
+                  <p id="wish-message-body">You deserve all the wonderful things in this world. ♡</p>
+                </div>
+                <div class="celebrate-btns">
+                  <button id="replay-cake-btn" class="glass-btn btn-sm" type="button">
+                    LIGHT AGAIN ↺
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prominent Bottom Chapter Navigation (unlocked after blowing out all 20 candles) -->
+          <div class="chapter-next-row cake-next-row">
+            <span class="unlock-inline-hint" id="cake-lock-hint">🔒 Light &amp; blow out all 20 candles to unlock Sudoku</span>
+            <button class="next-chapter-btn bounce-cta hidden" id="cake-next-btn" data-goto="4" type="button" disabled>
+              LET'S PLAY →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SCENE 4: GAME 1 — SUDOKU
+           ============================================================ -->
+      <section class="chapter" id="chapter-4" data-chapter-index="4" data-label="Game 1 • Sudoku">
+        <div class="scene-card arcade-scene solo-game-scene">
+          <div class="chapter-top-row">
+            <div>
+              <span class="chapter-pill">GAME 1 OF 2</span>
+              <h2 class="scene-title-mini">Sudoku Challenge</h2>
+              <p class="scene-sub-mini">Complete the 9×9 puzzle to unlock the Photo Puzzle!</p>
+            </div>
+            <div class="sudoku-header-right">
+              <div class="progress-chips" aria-label="Game progression">
+                <span class="prog-chip active" id="prog-chip-sudoku">1. Sudoku</span>
+                <span class="prog-arrow">→</span>
+                <span class="prog-chip" id="prog-chip-puzzle">2. Photo Puzzle</span>
+                <span class="prog-arrow">→</span>
+                <span class="prog-chip" id="prog-chip-gacha">🎁 Reward</span>
+              </div>
+              <button class="skip-sudoku-header-btn" id="header-skip-sudoku-btn" type="button">
+                SKIP SUDOKU →
+              </button>
+            </div>
+          </div>
+
+          <div class="console-shell solo-console-shell">
+            <div class="console-bezel-top">
+              <span class="console-led"></span>
+              <span class="console-brand">GAME 1 • 9×9 SUDOKU</span>
+            </div>
+            <div class="console-screen solo-console-screen" id="sudoku-root"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SCENE 5: GAME 2 — PHOTO PUZZLE (Locked until Sudoku is won)
+           ============================================================ -->
+      <section class="chapter" id="chapter-5" data-chapter-index="5" data-label="Game 2 • Photo Puzzle">
+        <div class="scene-card arcade-scene solo-game-scene">
+          <div class="chapter-top-row">
+            <div>
+              <span class="chapter-pill">GAME 2 OF 2</span>
+              <h2 class="scene-title-mini">Photo Puzzle</h2>
+              <p class="scene-sub-mini">Slide the pieces back together to unlock your birthday reward!</p>
+            </div>
+            <div class="progress-chips" aria-label="Game progression">
+              <span class="prog-chip done" id="puz-chip-sudoku">✓ Sudoku</span>
+              <span class="prog-arrow">→</span>
+              <span class="prog-chip active" id="puz-chip-puzzle">2. Photo Puzzle</span>
+              <span class="prog-arrow">→</span>
+              <span class="prog-chip" id="puz-chip-gacha">🎁 Reward</span>
+            </div>
+          </div>
+
+          <div class="console-shell solo-console-shell">
+            <div class="console-bezel-top">
+              <span class="console-led"></span>
+              <span class="console-brand">GAME 2 • DRAG &amp; DROP JIGSAW PUZZLE</span>
+            </div>
+            <div class="console-screen solo-console-screen">
+              <div class="locked-gate-card hidden" id="puzzle-locked-card">
+                <div class="lock-icon-big">🔒</div>
+                <h3>Finish Sudoku First!</h3>
+                <p>Complete Game 1 (Sudoku) to unlock the Photo Puzzle.</p>
+                <button class="next-chapter-btn" data-goto="4" type="button">
+                  GO TO SUDOKU →
+                </button>
+              </div>
+              <div id="puzzle-root" class="solo-game-root"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SCENE 6: BIRTHDAY GACHA MACHINE (Unlocked after both games)
+           ============================================================ -->
+      <section class="chapter" id="chapter-6" data-chapter-index="6" data-label="Reward • Gacha Machine">
+        <div class="scene-card gacha-scene">
+          <div class="chapter-top-row">
+            <div>
+              <span class="chapter-pill">BIRTHDAY REWARD</span>
+              <h2 class="scene-title-mini" id="gacha-heading">Two games completed!</h2>
+              <p class="scene-sub-mini" id="gacha-subheading">You've earned a little birthday surprise.</p>
+            </div>
+            <div class="gacha-top-right">
+              <div class="collection-pill" id="collection-pill">0 / 5 collected</div>
+              <button id="open-collection-btn" class="glass-btn btn-sm" type="button">
+                Collection Book
+              </button>
+            </div>
+          </div>
+
+          <!-- Locked state shown if either game is not finished -->
+          <div class="locked-gate-card gacha-gate hidden" id="gacha-locked-card">
+            <div class="lock-icon-big">🎁🔒</div>
+            <h3>Birthday Reward Locked</h3>
+            <p id="gacha-lock-msg">Complete both Sudoku and Photo Puzzle to unlock the Gacha Machine!</p>
+            <button class="next-chapter-btn" id="gacha-lock-btn" type="button">
+              GO TO SUDOKU →
+            </button>
+          </div>
+
+          <div class="gacha-unlocked-wrap" id="gacha-unlocked-area">
+            <div class="gacha-layout">
+            <!-- Physical Powder-Blue Capsule Machine -->
+            <div class="gacha-machine-wrap">
+              <div class="gacha-machine" id="gacha-machine">
+                <div class="machine-cap">
+                  <span class="cap-star">✦</span>
+                  <span class="cap-title">CH. 20</span>
+                  <span class="cap-star">✦</span>
+                </div>
+
+                <!-- Transparent Capsule Chamber -->
+                <div class="machine-dome" id="machine-dome">
+                  <div class="dome-shine"></div>
+                  <div class="capsules-pit" id="capsules-pit"></div>
+                </div>
+
+                <!-- Machine Body -->
+                <div class="machine-body">
+                  <div class="machine-plate">CHAPTER 20 CAPSULES</div>
+
+                  <div class="machine-controls">
+                    <div class="coin-slot-deco" aria-hidden="true">
+                      <span>FREE</span>
+                      <div class="slot-line"></div>
+                    </div>
+
+                    <!-- Physical Crank Lever -->
+                    <button
+                      id="gacha-crank-btn"
+                      class="gacha-crank"
+                      type="button"
+                      aria-label="Turn crank to play gacha"
+                    >
+                      <span class="crank-ring">
+                        <span class="crank-bar" id="crank-bar"></span>
+                      </span>
+                    </button>
+                  </div>
+
+                  <!-- Capsule Chute / Collection Tray -->
+                  <div class="machine-tray" id="machine-tray">
+                    <div class="tray-opening"></div>
+                    <div class="dropped-capsule hidden" id="dropped-capsule" role="button" tabindex="0" aria-label="Open capsule">
+                      <div class="cap-half top"></div>
+                      <div class="cap-half bottom"></div>
+                      <div class="cap-glow"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="machine-feet">
+                  <span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Info / Rarity Odds / Play Trigger -->
+            <div class="gacha-side-panel">
+              <div class="odds-card">
+                <h3>Capsule Odds</h3>
+                <ul class="odds-list">
+                  <li><span class="rarity-chip common">COMMON</span> <span>50%</span></li>
+                  <li><span class="rarity-chip rare">RARE</span> <span>35%</span></li>
+                  <li><span class="rarity-chip epic">EPIC</span> <span>15%</span></li>
+                </ul>
+                <p class="odds-note">
+                  5 collectible birthday coupons with unique keepsake IDs, saved right in your browser.
+                </p>
+              </div>
+
+              <button id="gacha-play-btn" class="glass-btn cta-glow gacha-play-btn" type="button">
+                TURN CRANK &amp; PLAY ✦
+              </button>
+
+              <p class="gacha-status" id="gacha-status">Ready for a little surprise!</p>
+
+              <!-- Recent pulls mini preview -->
+              <div class="recent-pulls" id="recent-pulls"></div>
+            </div>
+          </div>
+
+          <!-- Prominent Bottom Chapter Navigation (unlocked after collecting a gacha reward) -->
+          <div class="chapter-next-row">
+            <span class="unlock-inline-hint" id="gacha-next-lock-hint">🔒 Spin the gacha &amp; collect a reward to unlock the Final Letter</span>
+            <button class="next-chapter-btn bounce-cta hidden" id="gacha-next-btn" data-goto="7" type="button" disabled>
+              ONE LAST THING →
+            </button>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SCENE 7: FINAL LETTER — Here, There and Everywhere
+           ============================================================ -->
+      <section class="chapter" id="chapter-7" data-chapter-index="7" data-label="Final Letter">
+        <div class="scene-card final-scene">
+          <div class="final-deco-ribbon" aria-hidden="true"></div>
+          <span class="final-float ff1" aria-hidden="true">♡</span>
+          <span class="final-float ff2" aria-hidden="true">✦</span>
+          <span class="final-float ff3" aria-hidden="true">✧</span>
+
+          <div class="final-split">
+            <!-- Left Side: Large Framed Portrait -->
+            <div class="final-portrait-col">
+              <figure class="polaroid final-polaroid">
+                <span class="washi-tape top" aria-hidden="true"></span>
+                <div class="polaroid-photo-box" data-img-slot="finalPortrait">
+                  <img
+                    id="final-portrait-img"
+                    src="assets/final-portrait.jpg"
+                    alt="Final birthday portrait"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption class="polaroid-caption">chapter twenty ♡</figcaption>
+              </figure>
+              <div class="final-bow-under" aria-hidden="true">
+                <svg viewBox="0 0 90 44" width="76" height="37">
+                  <path d="M45 22 C28 2, 5 6, 9 24 C12 36, 31 32, 45 22Z" fill="#B8D8EA" stroke="#344F68" stroke-width="2" />
+                  <path d="M45 22 C62 2, 85 6, 81 24 C78 36, 59 32, 45 22Z" fill="#B8D8EA" stroke="#344F68" stroke-width="2" />
+                  <path d="M41 24 L30 41 L39 36 L45 26Z" fill="#A6CCE2" stroke="#344F68" stroke-width="1.8" />
+                  <path d="M49 24 L60 41 L51 36 L45 26Z" fill="#A6CCE2" stroke="#344F68" stroke-width="1.8" />
+                  <circle cx="45" cy="22" r="6.5" fill="#FFF9EF" stroke="#344F68" stroke-width="2" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Right Side: Calm Vinyl Cue + Heartfelt Final Message -->
+            <div class="final-message-col">
+              <!-- Compact Final Song Card (synced with top vinyl player) -->
+              <div class="final-song-card" id="final-song-card">
+                <button
+                  id="final-vinyl-btn"
+                  class="final-vinyl-btn"
+                  type="button"
+                  aria-label="Play Here, There and Everywhere by The Beatles"
+                >
+                  <span class="vinyl-disc final-disc" id="final-vinyl-disc">
+                    <span class="vinyl-label">♪</span>
+                  </span>
+                </button>
+                <div class="final-song-info">
+                  <span class="final-song-eyebrow">FINAL SONG</span>
+                  <strong class="final-song-title">Here, There and Everywhere</strong>
+                  <span class="final-song-artist">The Beatles</span>
+                  <span class="final-song-hint" id="final-song-hint">Press play to begin this quiet chapter</span>
+                </div>
+                <button id="final-play-btn" class="glass-btn btn-sm cta-glow" type="button">
+                  ▶ Play
+                </button>
+              </div>
+
+              <!-- Pre-reveal calm invitation -->
+              <div class="final-wait-note" id="final-wait-note">
+                <p>Take a quiet breath, press play on the vinyl, and read slowly. ♡</p>
+                <button id="final-read-anyway-btn" class="final-quiet-link" type="button">
+                  or read quietly without music →
+                </button>
+              </div>
+
+              <!-- Heartfelt Final Letter (gently fades in when song starts or link clicked) -->
+              <div class="final-letter-content" id="final-letter-content">
+                <span class="final-eyebrow" id="final-eyebrow">A NEW CHAPTER BEGINS</span>
+                <h2 class="final-chapter-title" id="final-chapter-title">Chapter 20.</h2>
+                <p class="final-subtitle" id="final-subtitle">Twenty looks beautiful on you.</p>
+
+                <div class="final-letter-scroll" id="final-letter-body"></div>
+
+                <div class="final-signoff-box" id="final-signoff-box">
+                  <p class="final-signoff" id="final-signoff">Happy 20th Birthday, Devina Fardahlia Suci. ♡</p>
+                  <p class="final-footer-note" id="final-footer-note">Made with love, just for you.</p>
+                </div>
+
+                <div class="final-actions" id="final-actions">
+                  <button id="restart-btn" class="glass-btn cta-glow" type="button">
+                    START AGAIN ↺
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================================================
+         MODALS: Lightbox, Sticky/Secret Note, Gacha Reveal & Book
+         ============================================================ -->
+
+    <!-- Gallery Lightbox Modal -->
+    <div class="modal-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo lightbox">
+      <div class="modal-card lightbox-card">
+        <button class="modal-close" id="lightbox-close" aria-label="Close photo">×</button>
+        <button class="lightbox-nav prev" id="lightbox-prev" aria-label="Previous photo">‹</button>
+        <button class="lightbox-nav next" id="lightbox-next" aria-label="Next photo">›</button>
+        <div class="lightbox-inner">
+          <div class="lightbox-photo-wrap" id="lightbox-photo-wrap"></div>
+          <div class="lightbox-meta">
+            <span class="lightbox-date" id="lightbox-date"></span>
+            <h3 class="lightbox-caption" id="lightbox-caption"></h3>
+            <p class="lightbox-note" id="lightbox-note"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secret Note / Extra Photo Modal -->
+    <div class="modal-backdrop hidden" id="note-modal" role="dialog" aria-modal="true" aria-label="Secret message">
+      <div class="modal-card note-modal-card">
+        <button class="modal-close" id="note-modal-close" aria-label="Close note">×</button>
+        <div id="note-modal-content"></div>
+      </div>
+    </div>
+
+    <!-- Skip Sudoku Confirmation Modal (at body level so never clipped by transforms) -->
+    <div class="modal-backdrop hidden" id="sud-skip-modal" role="dialog" aria-modal="true" aria-label="Skip Sudoku confirmation">
+      <div class="skip-confirm-card">
+        <span class="chapter-pill">LITTLE PAUSE</span>
+        <h4>Want to skip this little challenge? ♡</h4>
+        <p>You can jump straight to the Photo Puzzle anytime.</p>
+        <div class="skip-confirm-actions">
+          <button class="glass-btn btn-sm" id="sud-skip-cancel" type="button">LET ME PLAY</button>
+          <button class="glass-btn btn-sm cta-glow" id="sud-skip-confirm" type="button">YES, SKIP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gacha Reward Reveal Modal -->
+    <div class="modal-backdrop hidden" id="gacha-reveal-modal" role="dialog" aria-modal="true" aria-label="Gacha reward revealed">
+      <div class="modal-card gacha-reveal-card" id="gacha-reveal-card">
+        <button class="modal-close" id="gacha-reveal-close" aria-label="Close reward">×</button>
+        <div id="gacha-reveal-content"></div>
+      </div>
+    </div>
+
+    <!-- Gacha Collection Book Modal -->
+    <div class="modal-backdrop hidden" id="collection-modal" role="dialog" aria-modal="true" aria-label="Collection book">
+      <div class="modal-card collection-modal-card">
+        <button class="modal-close" id="collection-close" aria-label="Close collection book">×</button>
+        <div class="collection-header">
+          <div>
+            <span class="chapter-pill">COLLECTION BOOK</span>
+            <h3>Your Birthday Coupons</h3>
+          </div>
+          <span class="collection-progress-text" id="collection-progress-text">0 / 5</span>
+        </div>
+        <div class="collection-filters" id="collection-filters">
+          <button class="filter-chip active" data-filter="ALL" type="button">All</button>
+          <button class="filter-chip" data-filter="COMMON" type="button">Common</button>
+          <button class="filter-chip" data-filter="RARE" type="button">Rare</button>
+          <button class="filter-chip" data-filter="EPIC" type="button">Epic</button>
+        </div>
+        <div class="collection-grid" id="collection-grid"></div>
+        <div class="collection-footer">
+          <small>Saved automatically in your browser. Coupons are playful invitations with no expiration date ♡</small>
+          <button id="reset-collection-btn" class="text-danger-btn" type="button">Reset Collection</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts (modular, zero build step required) -->
+    <script src="config.js"></script>
+    <script src="audio.js"></script>
+    <script src="gacha.js"></script>
+    <script src="games.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
