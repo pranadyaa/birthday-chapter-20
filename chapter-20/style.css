@@ -5643,3 +5643,322 @@ body.is-fullscreen .chapter {
 body.final-calm-mode .floating-dahlia-petal {
   opacity: 0.28;
 }
+
+/* ============================================================
+   UNIFIED DAHLIA FLOWER CHAPTER TRANSITION SYSTEM
+   Modes: bloom | sweep | fall | cover | rotate | sparkle | bouquet
+   GPU-accelerated (transform + opacity) & responsive on all screens
+   ============================================================ */
+
+.dahlia-transition-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 9500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dahlia-transition-overlay.active {
+  display: flex;
+  pointer-events: all;
+}
+
+.dt-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 249, 239, 0.94) 0%, rgba(215, 234, 245, 0.96) 52%, rgba(166, 204, 226, 0.96) 100%);
+  opacity: 0;
+  animation: dtBackdropIn var(--dt-total, 2000ms) ease forwards;
+  will-change: opacity;
+}
+@keyframes dtBackdropIn {
+  0%   { opacity: 0; }
+  26%  { opacity: 1; }
+  56%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.dt-glow {
+  position: absolute;
+  width: min(62vmin, 420px);
+  height: min(62vmin, 420px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.88) 0%, rgba(184, 216, 234, 0.45) 48%, transparent 72%);
+  opacity: 0;
+  animation: dtGlowPulse var(--dt-total, 2000ms) ease-in-out forwards;
+  will-change: transform, opacity;
+}
+@keyframes dtGlowPulse {
+  0%   { transform: scale(0.35); opacity: 0; }
+  45%  { transform: scale(1.18); opacity: 0.95; }
+  100% { transform: scale(0.8); opacity: 0; }
+}
+
+.dt-centerpiece {
+  position: relative;
+  width: min(64vmin, 390px);
+  height: min(64vmin, 390px);
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  filter: drop-shadow(0 18px 36px rgba(52, 79, 104, 0.24));
+  will-change: transform, opacity;
+}
+
+.dt-dahlia-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Concentric petal layers blooming outward sequentially */
+.bloom-layer {
+  transform-box: fill-box;
+  transform-origin: center center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.dahlia-transition-overlay.active .bloom-core {
+  animation: dtLayerBloom 1.5s cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
+}
+.dahlia-transition-overlay.active .bloom-l1 {
+  animation: dtLayerBloom 1.5s cubic-bezier(0.22, 1, 0.36, 1) 110ms forwards;
+}
+.dahlia-transition-overlay.active .bloom-l2 {
+  animation: dtLayerBloom 1.55s cubic-bezier(0.22, 1, 0.36, 1) 190ms forwards;
+}
+.dahlia-transition-overlay.active .bloom-l3 {
+  animation: dtLayerBloom 1.6s cubic-bezier(0.22, 1, 0.36, 1) 270ms forwards;
+}
+.dahlia-transition-overlay.active .bloom-l4 {
+  animation: dtLayerBloom 1.65s cubic-bezier(0.22, 1, 0.36, 1) 350ms forwards;
+}
+.dahlia-transition-overlay.active .bloom-l5 {
+  animation: dtLayerBloom 1.7s cubic-bezier(0.22, 1, 0.36, 1) 430ms forwards;
+}
+
+@keyframes dtLayerBloom {
+  0%   { transform: scale(0.08) rotate(-18deg); opacity: 0; }
+  38%  { opacity: 1; }
+  66%  { transform: scale(1.06) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Reveal phase: gently scale down & fade flower away */
+.dahlia-transition-overlay.active .dt-centerpiece {
+  animation: dtFlowerDefault var(--dt-total, 2000ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtFlowerDefault {
+  0%   { transform: scale(0.28) rotate(-14deg); opacity: 0; }
+  22%  { opacity: 1; }
+  48%  { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  74%  { transform: scale(0.96) rotate(8deg); opacity: 0.78; }
+  100% { transform: scale(0.42) rotate(16deg); opacity: 0; }
+}
+
+/* Mode: Opening -> Letter (large dreamy center bloom) */
+.dahlia-transition-overlay.dt-mode-bloom .dt-centerpiece {
+  width: min(72vmin, 430px);
+  height: min(72vmin, 430px);
+  animation: dtFlowerBloom var(--dt-total, 2200ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtFlowerBloom {
+  0%   { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+  25%  { opacity: 1; }
+  50%  { transform: scale(1.14) rotate(0deg); opacity: 1; }
+  76%  { transform: scale(1.02) rotate(6deg); opacity: 0.85; }
+  100% { transform: scale(0.45) rotate(14deg); opacity: 0; }
+}
+
+/* Mode: Cake -> Sudoku (blooming flower briefly covers the screen) */
+.dahlia-transition-overlay.dt-mode-cover .dt-centerpiece {
+  animation: dtFlowerCover var(--dt-total, 1750ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtFlowerCover {
+  0%   { transform: scale(0.25) rotate(-10deg); opacity: 0; }
+  42%  { transform: scale(1.75) rotate(6deg); opacity: 1; }
+  62%  { transform: scale(1.55) rotate(10deg); opacity: 0.94; }
+  100% { transform: scale(0.5) rotate(18deg); opacity: 0; }
+}
+
+/* Mode: Sudoku -> Photo Puzzle (rotating spiral petal reveal) */
+.dahlia-transition-overlay.dt-mode-rotate .dt-centerpiece {
+  animation: dtFlowerRotate var(--dt-total, 1900ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtFlowerRotate {
+  0%   { transform: scale(0.24) rotate(-140deg); opacity: 0; }
+  48%  { transform: scale(1.18) rotate(24deg); opacity: 1; }
+  100% { transform: scale(0.38) rotate(165deg); opacity: 0; }
+}
+
+/* Mode: Letter -> Gallery (subtle sweeping center dahlia) */
+.dahlia-transition-overlay.dt-mode-sweep .dt-centerpiece {
+  width: min(50vmin, 300px);
+  height: min(50vmin, 300px);
+  animation: dtFlowerSweep var(--dt-total, 1850ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtFlowerSweep {
+  0%   { transform: translateX(-34vw) scale(0.55) rotate(-40deg); opacity: 0; }
+  48%  { transform: translateX(0) scale(1.06) rotate(8deg); opacity: 1; }
+  100% { transform: translateX(36vw) scale(0.52) rotate(56deg); opacity: 0; }
+}
+
+/* Mode: Gallery -> Cake (softer flower framing falling petals) */
+.dahlia-transition-overlay.dt-mode-fall .dt-centerpiece {
+  width: min(46vmin, 270px);
+  height: min(46vmin, 270px);
+  animation: dtFlowerFall var(--dt-total, 1900ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes dtFlowerFall {
+  0%   { transform: translateY(-20vh) scale(0.5) rotate(-18deg); opacity: 0; }
+  46%  { transform: translateY(0) scale(1.04) rotate(4deg); opacity: 0.96; }
+  100% { transform: translateY(20vh) scale(0.48) rotate(24deg); opacity: 0; }
+}
+
+/* Mode: Photo Puzzle -> Gacha (shimmering bloom with extra sparkle) */
+.dahlia-transition-overlay.dt-mode-sparkle .dt-centerpiece {
+  filter: drop-shadow(0 0 28px rgba(226, 194, 117, 0.65)) drop-shadow(0 16px 32px rgba(52, 79, 104, 0.22));
+}
+
+/* Mode: Gacha -> Final Letter (elegant Dahlia bouquet reveal) */
+.dahlia-transition-overlay.dt-mode-bouquet .dt-centerpiece {
+  width: min(68vmin, 390px);
+  height: min(68vmin, 390px);
+  animation: dtBouquetReveal var(--dt-total, 2300ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.dt-bouquet-wrap .dahlia-bouquet-svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes dtBouquetReveal {
+  0%   { transform: translateY(34px) scale(0.55); opacity: 0; }
+  32%  { opacity: 1; }
+  52%  { transform: translateY(0) scale(1.08); opacity: 1; }
+  78%  { transform: translateY(-8px) scale(1.0); opacity: 0.86; }
+  100% { transform: translateY(-24px) scale(0.76); opacity: 0; }
+}
+
+/* Transition Petals & Sparkles */
+.dt-petals-layer,
+.dt-sparkles-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.dt-petal {
+  position: absolute;
+  width: 15px;
+  height: 24px;
+  background: var(--col, #d7eaf5);
+  border-radius: 50% 50% 50% 10%;
+  border: 1px solid rgba(52, 79, 104, 0.22);
+  box-shadow: 0 3px 8px rgba(52, 79, 104, 0.16);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.dt-petal-burst {
+  top: 50%;
+  left: 50%;
+  animation: dtPetalBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) forwards;
+}
+@keyframes dtPetalBurst {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--ang)) translateX(0) scale(0.35);
+    opacity: 0;
+  }
+  28% { opacity: 0.95; }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--ang)) translateX(var(--dist, 160px)) rotate(110deg) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.dt-petal-sweep {
+  top: var(--top, 50%);
+  left: -30px;
+  animation: dtPetalSweep var(--dur, 1100ms) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) forwards;
+}
+@keyframes dtPetalSweep {
+  0% {
+    transform: translateX(0) rotate(var(--rot, 0deg)) scale(0.75);
+    opacity: 0;
+  }
+  22% { opacity: 0.95; }
+  80% { opacity: 0.85; }
+  100% {
+    transform: translateX(calc(100vw + 80px)) rotate(calc(var(--rot, 0deg) + 210deg)) scale(0.9);
+    opacity: 0;
+  }
+}
+
+.dt-petal-fall {
+  top: -30px;
+  left: var(--left, 50%);
+  animation: dtPetalFall var(--dur, 1200ms) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0ms) forwards;
+}
+@keyframes dtPetalFall {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.7);
+    opacity: 0;
+  }
+  20% { opacity: 0.92; }
+  85% { opacity: 0.78; }
+  100% {
+    transform: translate(var(--drift, 24px), calc(100dvh + 60px)) rotate(280deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.dt-sparkle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #fff9ef;
+  text-shadow: 0 0 12px rgba(226, 194, 117, 0.95), 0 0 6px rgba(166, 204, 226, 0.9);
+  opacity: 0;
+  animation: dtSparkleOut 1.15s ease-out var(--delay, 0ms) forwards;
+  will-change: transform, opacity;
+}
+@keyframes dtSparkleOut {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--ang)) translateX(18px) scale(0.2);
+    opacity: 0;
+  }
+  35% { opacity: 1; }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--ang)) translateX(var(--dist, 120px)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Mobile landscape tuning for transitions */
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  .dt-centerpiece {
+    width: min(68dvh, 260px);
+    height: min(68dvh, 260px);
+  }
+  .dahlia-transition-overlay.dt-mode-bloom .dt-centerpiece,
+  .dahlia-transition-overlay.dt-mode-bouquet .dt-centerpiece {
+    width: min(74dvh, 290px);
+    height: min(74dvh, 290px);
+  }
+  .dt-petal {
+    width: 11px;
+    height: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dahlia-transition-overlay {
+    display: none !important;
+  }
+}

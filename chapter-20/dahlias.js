@@ -256,10 +256,211 @@ window.DahliaTheme = (function () {
     }
   }
 
+  /**
+   * Build an animated layered Dahlia SVG for the full-screen chapter transition.
+   * Each concentric ring gets its own `.bloom-layer` group so petals bloom
+   * outward layer by layer with natural staggered easing.
+   */
+  function buildBloomDahliaSVG() {
+    const cx = 100;
+    const cy = 100;
+
+    function ring(count, rx, ry, dist, fill, strokeOp, rotateOffset, layerClass, strokeW = 0.85) {
+      let out = `<g class="bloom-layer ${layerClass}">`;
+      out += `<g transform="rotate(${rotateOffset} ${cx} ${cy})">`;
+      for (let i = 0; i < count; i++) {
+        const angle = (360 / count) * i;
+        out += `<path transform="rotate(${angle} ${cx} ${cy})"
+          d="M ${cx} ${cy - dist + ry * 0.48}
+             C ${cx - rx * 1.18} ${cy - dist - ry * 0.1},
+               ${cx - rx * 0.9} ${cy - dist - ry * 0.86},
+               ${cx} ${cy - dist - ry * 1.16}
+             C ${cx + rx * 0.9} ${cy - dist - ry * 0.86},
+               ${cx + rx * 1.18} ${cy - dist - ry * 0.1},
+               ${cx} ${cy - dist + ry * 0.48} Z"
+          fill="${fill}"
+          stroke="#344F68"
+          stroke-opacity="${strokeOp}"
+          stroke-width="${strokeW}"
+          stroke-linejoin="round" />`;
+      }
+      out += `</g></g>`;
+      return out;
+    }
+
+    return `
+      <svg viewBox="0 0 200 200" class="dt-dahlia-svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="dt-outer-grad" cx="50%" cy="50%" r="52%">
+            <stop offset="0%" stop-color="#B8D8EA" />
+            <stop offset="100%" stop-color="#789BB5" />
+          </radialGradient>
+          <radialGradient id="dt-mid-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#E7F3FA" />
+            <stop offset="100%" stop-color="#A6CCE2" />
+          </radialGradient>
+          <radialGradient id="dt-inner-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFF9EF" />
+            <stop offset="100%" stop-color="#D7EAF5" />
+          </radialGradient>
+        </defs>
+        ${ring(18, 12.2, 37, 46, "url(#dt-outer-grad)", 0.36, 0, "bloom-l5", 0.9)}
+        ${ring(16, 11.4, 31.5, 37, "#789BB5", 0.32, 11.2, "bloom-l4", 0.85)}
+        ${ring(14, 10.6, 26, 28, "url(#dt-mid-grad)", 0.36, 6, "bloom-l3", 0.85)}
+        ${ring(12, 9.2, 20, 19.5, "url(#dt-inner-grad)", 0.4, 15, "bloom-l2", 0.8)}
+        ${ring(10, 6.8, 13.5, 11.5, "#FFF9EF", 0.42, 9, "bloom-l1", 0.75)}
+        <g class="bloom-layer bloom-core">
+          <circle cx="100" cy="100" r="12.5" fill="#D4E0EA" stroke="#344F68" stroke-opacity="0.34" stroke-width="0.9" />
+          <circle cx="100" cy="100" r="7" fill="#FFF9EF" />
+          <circle cx="97" cy="98" r="1.4" fill="#A6CCE2" />
+          <circle cx="103" cy="98.5" r="1.3" fill="#A6CCE2" />
+          <circle cx="100" cy="103.5" r="1.4" fill="#A6CCE2" />
+        </g>
+      </svg>
+    `;
+  }
+
+  /**
+   * Build transition variation metadata for every chapter pair.
+   */
+  function getTransitionVariant(fromIdx, toIdx) {
+    if (fromIdx === 0 && toIdx === 1) return { mode: "bloom", totalMs: 2200, swapMs: 1080 };
+    if (fromIdx === 1 && toIdx === 2) return { mode: "sweep", totalMs: 1850, swapMs: 880 };
+    if (fromIdx === 2 && toIdx === 3) return { mode: "fall", totalMs: 1900, swapMs: 900 };
+    if (fromIdx === 3 && toIdx === 4) return { mode: "cover", totalMs: 1750, swapMs: 820 };
+    if (fromIdx === 4 && toIdx === 5) return { mode: "rotate", totalMs: 1900, swapMs: 900 };
+    if (fromIdx === 5 && toIdx === 6) return { mode: "sparkle", totalMs: 2050, swapMs: 980 };
+    if (fromIdx === 6 && toIdx === 7) return { mode: "bouquet", totalMs: 2300, swapMs: 1120 };
+    return { mode: "bloom", totalMs: 1650, swapMs: 780 };
+  }
+
+  let overlayEl = null;
+  let activeTransition = false;
+  let swapTimer = null;
+  let endTimer = null;
+
+  function ensureTransitionOverlay() {
+    if (overlayEl) return overlayEl;
+    overlayEl = document.createElement("div");
+    overlayEl.id = "dahlia-transition-overlay";
+    overlayEl.className = "dahlia-transition-overlay";
+    overlayEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(overlayEl);
+    return overlayEl;
+  }
+
+  function buildPetalsHTML(count, mode) {
+    const colors = ["#FFF9EF", "#D7EAF5", "#B8D8EA", "#A6CCE2", "#789BB5"];
+    let html = `<div class="dt-petals-layer">`;
+    for (let i = 0; i < count; i++) {
+      const color = colors[i % colors.length];
+      if (mode === "sweep") {
+        const top = 8 + (i / count) * 84;
+        const delay = (i % 7) * 55;
+        const dur = 1050 + (i % 4) * 140;
+        html += `<span class="dt-petal dt-petal-sweep" style="--top:${top}%;--delay:${delay}ms;--dur:${dur}ms;--col:${color};--rot:${(i * 47) % 360}deg;"></span>`;
+      } else if (mode === "fall") {
+        const left = 5 + ((i * 9.3) % 90);
+        const delay = (i % 8) * 65;
+        const dur = 1150 + (i % 4) * 160;
+        html += `<span class="dt-petal dt-petal-fall" style="--left:${left}%;--delay:${delay}ms;--dur:${dur}ms;--col:${color};--drift:${((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10))}px;"></span>`;
+      } else {
+        const angle = (360 / count) * i + (i % 2) * 9;
+        const dist = 120 + (i % 4) * 48;
+        const delay = 140 + (i % 5) * 70;
+        html += `<span class="dt-petal dt-petal-burst" style="--ang:${angle}deg;--dist:${dist}px;--delay:${delay}ms;--col:${color};"></span>`;
+      }
+    }
+    html += `</div>`;
+    return html;
+  }
+
+  function buildSparklesHTML(count) {
+    const glyphs = ["✦", "✧", "⋆", "♡"];
+    let html = `<div class="dt-sparkles-layer">`;
+    for (let i = 0; i < count; i++) {
+      const angle = (360 / count) * i + 12;
+      const dist = 72 + (i % 4) * 46;
+      const delay = 160 + (i % 6) * 85;
+      const size = 12 + (i % 3) * 6;
+      html += `<span class="dt-sparkle" style="--ang:${angle}deg;--dist:${dist}px;--delay:${delay}ms;font-size:${size}px;">${glyphs[i % glyphs.length]}</span>`;
+    }
+    html += `</div>`;
+    return html;
+  }
+
+  /**
+   * Play the unified Dahlia flower transition between any two chapters.
+   */
+  function playTransition(fromIdx, toIdx, { onSwap, onDone } = {}) {
+    const reducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion || fromIdx === toIdx) {
+      if (typeof onSwap === "function") onSwap();
+      if (typeof onDone === "function") onDone();
+      return;
+    }
+
+    if (activeTransition) return;
+    activeTransition = true;
+
+    const { mode, totalMs, swapMs } = getTransitionVariant(fromIdx, toIdx);
+    const el = ensureTransitionOverlay();
+
+    const flowerMarkup =
+      mode === "bouquet"
+        ? `<div class="dt-centerpiece dt-bouquet-wrap">${buildBouquetSVG()}</div>`
+        : `<div class="dt-centerpiece">${buildBloomDahliaSVG()}</div>`;
+
+    const petalCount = mode === "fall" ? 18 : mode === "sweep" ? 16 : 12;
+    const sparkleCount = mode === "sparkle" ? 18 : mode === "bouquet" ? 14 : 10;
+
+    el.className = `dahlia-transition-overlay dt-mode-${mode} active`;
+    el.style.setProperty("--dt-total", `${totalMs}ms`);
+    el.innerHTML = `
+      <div class="dt-backdrop"></div>
+      <div class="dt-glow"></div>
+      ${flowerMarkup}
+      ${buildPetalsHTML(petalCount, mode)}
+      ${buildSparklesHTML(sparkleCount)}
+    `;
+
+    clearTimeout(swapTimer);
+    clearTimeout(endTimer);
+
+    swapTimer = setTimeout(() => {
+      if (typeof onSwap === "function") {
+        try {
+          onSwap();
+        } catch (_) {}
+      }
+      el.classList.add("revealing");
+    }, swapMs);
+
+    endTimer = setTimeout(() => {
+      el.className = "dahlia-transition-overlay";
+      el.innerHTML = "";
+      activeTransition = false;
+      if (typeof onDone === "function") {
+        try {
+          onDone();
+        } catch (_) {}
+      }
+    }, totalMs);
+  }
+
   function init() {
     mountChapterDahlias();
     mountFloatingPetals();
   }
 
-  return { init, buildDahliaSVG };
+  return {
+    init,
+    buildDahliaSVG,
+    buildBloomDahliaSVG,
+    playTransition,
+    isTransitioning: () => activeTransition,
+  };
 })();

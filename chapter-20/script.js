@@ -701,6 +701,7 @@
     }
 
     const games = window.BirthdayGames;
+    const prevIdx = currentChapter;
     transitionLock = true;
 
     // Cleanly stop active microphone or game timers when leaving chapters
@@ -712,27 +713,26 @@
       document.body.classList.remove("final-calm-mode");
     }
 
-    const prevEl = document.getElementById(`chapter-${currentChapter}`);
+    const prevEl = document.getElementById(`chapter-${prevIdx}`);
     const nextEl = document.getElementById(`chapter-${index}`);
 
-    prevEl.classList.add("leaving");
-    prevEl.classList.remove("active");
-
-    currentChapter = index;
-    visitedChapters.add(index);
-    updateChapterNav();
-    if (updateHistory) syncUrlHash(index);
-
-    // Smoothly fade out previous song & autoplay this chapter's track
+    // Update audio immediately so music fades cleanly across the bloom
     audio.selectTrackForChapter(index);
 
-    setTimeout(() => {
+    const swapChapterDOM = () => {
+      prevEl.classList.add("leaving");
+      prevEl.classList.remove("active");
+
+      currentChapter = index;
+      visitedChapters.add(index);
+      updateChapterNav();
+      if (updateHistory) syncUrlHash(index);
+
       prevEl.classList.remove("leaving");
       nextEl.classList.add("active");
-      transitionLock = false;
-
       updateProgressionUI();
 
+      // Prepare destination chapter behind the blooming flower before it fades away
       if (index === 4 && games) {
         games.setActiveSection(4);
         games.initSudoku(
@@ -765,7 +765,25 @@
         document.body.classList.add("final-calm-mode");
         prepareFinalLetterChapter();
       }
-    }, 220);
+    };
+
+    const finishTransition = () => {
+      transitionLock = false;
+    };
+
+    if (window.DahliaTheme && typeof window.DahliaTheme.playTransition === "function") {
+      window.DahliaTheme.playTransition(prevIdx, index, {
+        onSwap: swapChapterDOM,
+        onDone: finishTransition,
+      });
+    } else {
+      prevEl.classList.add("leaving");
+      prevEl.classList.remove("active");
+      setTimeout(() => {
+        swapChapterDOM();
+        finishTransition();
+      }, 220);
+    }
   }
 
   function handleHashAccess() {
@@ -904,17 +922,19 @@
       });
     }
 
-    // Opening CTA marks Opening complete, unlocks Chapter 1 (The Letter) & enters it
+    // Opening CTA marks Opening complete, unlocks Chapter 1 (The Letter) & blooms into it
     document.getElementById("open-intro-btn").addEventListener("click", () => {
+      if (transitionLock) return;
       audio.play("envelope");
       chapterProgress.completed.opening = true;
-      unlockChapter(1);
+      unlockChapter(1, { notify: false });
       const wrap = document.getElementById("opening-polaroid-wrap");
-      wrap.classList.add("exiting");
+      if (wrap) wrap.classList.add("exiting");
+      goToChapter(1);
       setTimeout(() => {
-        goToChapter(1);
-        setTimeout(() => wrap.classList.remove("exiting"), 500);
-      }, 360);
+        if (wrap) wrap.classList.remove("exiting");
+        animateNavUnlock(1);
+      }, 1200);
     });
 
     // Block direct URL manipulation & browser history jumps to locked chapters
