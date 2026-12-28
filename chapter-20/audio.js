@@ -7,7 +7,7 @@
  *
  *  Soundtrack (autoplays with gesture fallback, zero overlapping tracks):
  *    - opening:     "There She Goes" — The La's
- *    - celebration: "Friday I'm in Love" — The Cure
+ *    - celebration: "Kabar Bahagia" — rumahsakit
  *    - final:       "Here, There and Everywhere" — The Beatles
  */
 
