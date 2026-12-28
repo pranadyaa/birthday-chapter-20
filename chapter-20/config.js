@@ -127,8 +127,8 @@ window.BIRTHDAY_CONFIG = {
       celebration: {
         id: "celebration",
         src: "assets/friday-im-in-love.mp3",
-        title: "Friday I'm in Love",
-        artist: "The Cure",
+        title: "Kabar Bahagia",
+        artist: "rumahsakit",
         label: "Birthday Celebration",
         chapters: [3, 4, 5, 6],
       },
